@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Manrope } from "next/font/google";
 
 import { getPublicAppUrl } from "@/lib/env";
@@ -61,6 +62,7 @@ export default function RootLayout({
         className={`${manrope.variable} font-sans antialiased`}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );
