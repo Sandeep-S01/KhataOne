@@ -69,8 +69,15 @@ function validateLeadField(field: LeadFieldName, value: string): string | undefi
   return undefined;
 }
 
-function SubmitButton() {
+const submitLabels: Record<string, string> = {
+  demo: "Request demo",
+  waitlist: "Join waitlist",
+  signup: "Request signup setup",
+};
+
+function SubmitButton({ intent }: { intent: string }) {
   const { pending } = useFormStatus();
+  const label = submitLabels[intent] ?? "Request demo";
 
   return (
     <Button
@@ -85,7 +92,7 @@ function SubmitButton() {
           aria-hidden="true"
         />
       )}
-      {pending ? "Sending request..." : "Request demo"}
+      {pending ? "Sending request..." : label}
       {!pending && (
         <ArrowRight
           className={`ml-2 ${functionalIconClassName}`}
@@ -241,7 +248,12 @@ export function LeadCaptureForm() {
         </label>
 
         <label className="block">
-          <FieldLabel>Firm size</FieldLabel>
+          <FieldLabel>
+            Firm size{" "}
+            <span className="font-normal normal-case tracking-normal text-khata-muted">
+              (optional)
+            </span>
+          </FieldLabel>
           <Select
             name="firm_size"
             className="mt-1.5"
@@ -278,7 +290,12 @@ export function LeadCaptureForm() {
       </div>
 
       <label className="mt-3 block">
-        <FieldLabel>Current workflow</FieldLabel>
+        <FieldLabel>
+          Current workflow{" "}
+          <span className="font-normal normal-case tracking-normal text-khata-muted">
+            (optional)
+          </span>
+        </FieldLabel>
         <Textarea
           name="message"
           rows={4}
@@ -298,7 +315,7 @@ export function LeadCaptureForm() {
       )}
 
       <div className="mt-4">
-        <SubmitButton />
+        <SubmitButton intent={values.intent} />
       </div>
       <p className="mt-3 text-xs leading-5 text-khata-muted">
         We will use these details only to respond to your KhataOne demo request.

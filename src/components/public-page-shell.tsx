@@ -15,7 +15,7 @@ export function PublicPageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-khata-paper text-khata-ink">
+    <div className="flex min-h-screen flex-col bg-khata-paper text-khata-ink">
       <header className="border-b border-khata-border bg-khata-surface">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
           <Link
@@ -34,16 +34,42 @@ export function PublicPageShell({
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-16">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-12 sm:py-14">
         <p className="k-eyebrow text-khata-green">{eyebrow}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-normal text-khata-ink">
           {title}
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-khata-muted">
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-khata-muted">
           {description}
         </p>
-        <div className="mt-10 space-y-6">{children}</div>
+        <div className="mt-8 space-y-6">{children}</div>
       </main>
+
+      <footer className="border-t border-khata-border bg-khata-surface">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-khata-muted">
+          <p>&copy; {new Date().getFullYear()} KhataOne. GST prep only.</p>
+          <nav aria-label="Legal and support" className="flex items-center gap-5">
+            <Link
+              href="/privacy"
+              className="transition hover:text-khata-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green"
+            >
+              Privacy policy
+            </Link>
+            <Link
+              href="/terms"
+              className="transition hover:text-khata-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green"
+            >
+              Terms of service
+            </Link>
+            <Link
+              href="/contact"
+              className="transition hover:text-khata-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green"
+            >
+              Contact
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

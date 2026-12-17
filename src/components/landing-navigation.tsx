@@ -20,7 +20,7 @@ const navItems = [
 export function LandingNavigation() {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
-  const [activeId, setActiveId] = useState("how");
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -32,8 +32,19 @@ export function LandingNavigation() {
       return undefined;
     }
 
+    const updateActiveFromScroll = () => {
+      if (window.scrollY < 240) {
+        setActiveId(null);
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
+        if (window.scrollY < 240) {
+          setActiveId(null);
+          return;
+        }
+
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -43,14 +54,19 @@ export function LandingNavigation() {
         }
       },
       {
-        rootMargin: "-30% 0px -55% 0px",
+        rootMargin: "-25% 0px -55% 0px",
         threshold: [0.1, 0.35, 0.6],
       },
     );
 
     sections.forEach((section) => observer.observe(section));
+    window.addEventListener("scroll", updateActiveFromScroll, { passive: true });
+    updateActiveFromScroll();
 
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateActiveFromScroll);
+    };
   }, []);
 
   useEffect(() => {

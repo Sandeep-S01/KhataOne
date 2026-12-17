@@ -17,7 +17,7 @@ export default function ContactPage() {
     <PublicPageShell
       eyebrow="Contact"
       title="Talk to KhataOne"
-      description="Share your firm details and current client intake workflow. The same secure demo request flow is used here and on the landing page."
+      description="Share your firm details, client volume, and current intake setup so we can walk through the right workflow with your team."
     >
       <LeadCaptureForm />
     </PublicPageShell>
