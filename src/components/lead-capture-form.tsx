@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useFormStatus } from "react-dom";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 
@@ -25,6 +26,48 @@ const initialState: LeadRequestState = {
   status: "idle",
   message: "",
 };
+
+type LeadFieldName = "full_name" | "firm_name" | "email" | "phone" | "intent";
+
+type LeadValues = {
+  full_name: string;
+  firm_name: string;
+  email: string;
+  phone: string;
+  firm_size: string;
+  intent: string;
+  message: string;
+};
+
+const initialValues: LeadValues = {
+  full_name: "",
+  firm_name: "",
+  email: "",
+  phone: "",
+  firm_size: "",
+  intent: "demo",
+  message: "",
+};
+
+function validateLeadField(field: LeadFieldName, value: string): string | undefined {
+  const trimmed = value.trim();
+  if (field === "full_name" && trimmed.length < 2) {
+    return "Enter your name.";
+  }
+  if (field === "firm_name" && trimmed.length < 2) {
+    return "Enter your firm name.";
+  }
+  if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+    return "Enter a valid work email.";
+  }
+  if (field === "phone" && trimmed.length < 8) {
+    return "Enter a valid phone or WhatsApp number.";
+  }
+  if (field === "intent" && !["demo", "waitlist", "signup"].includes(trimmed)) {
+    return "Choose a valid request type.";
+  }
+  return undefined;
+}
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -56,10 +99,53 @@ function SubmitButton() {
 
 export function LeadCaptureForm() {
   const [state, formAction] = useActionState(submitLeadRequest, initialState);
+  const [values, setValues] = useState<LeadValues>(initialValues);
+  const [dirtyFields, setDirtyFields] = useState<Partial<Record<LeadFieldName, boolean>>>({});
+
+  const requiredFields: LeadFieldName[] = [
+    "full_name",
+    "firm_name",
+    "email",
+    "phone",
+    "intent",
+  ];
+
+  const fieldError = (field: LeadFieldName) =>
+    dirtyFields[field]
+      ? validateLeadField(field, values[field])
+      : state.fieldErrors?.[field];
+
+  const fullNameError = fieldError("full_name");
+  const firmNameError = fieldError("firm_name");
+  const emailError = fieldError("email");
+  const phoneError = fieldError("phone");
+  const intentError = fieldError("intent");
+
+  const updateField =
+    (field: keyof LeadValues) =>
+    (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+      setValues((current) => ({ ...current, [field]: event.target.value }));
+      if (requiredFields.includes(field as LeadFieldName)) {
+        setDirtyFields((current) => ({ ...current, [field]: true }));
+      }
+    };
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    setDirtyFields((current) => ({
+      ...current,
+      ...Object.fromEntries(requiredFields.map((field) => [field, true])),
+    }));
+
+    if (requiredFields.some((field) => validateLeadField(field, values[field]))) {
+      event.preventDefault();
+    }
+  };
 
   return (
     <form
       action={formAction}
+      noValidate
+      onSubmit={handleSubmit}
       className="k-card p-5"
     >
       <div className="mb-5">
@@ -83,59 +169,75 @@ export function LeadCaptureForm() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <FieldLabel>Name</FieldLabel>
+          <FieldLabel>
+            Name <span className="text-destructive-foreground" aria-hidden="true">*</span>
+          </FieldLabel>
           <Input
             name="full_name"
             type="text"
             autoComplete="name"
             required
-            aria-invalid={Boolean(state.fieldErrors?.full_name)}
-            aria-describedby={state.fieldErrors?.full_name ? "full-name-error" : undefined}
+            value={values.full_name}
+            onChange={updateField("full_name")}
+            aria-invalid={Boolean(fullNameError)}
+            aria-describedby={fullNameError ? "full-name-error" : undefined}
             className="mt-1.5"
           />
-          <FieldError id="full-name-error" message={state.fieldErrors?.full_name} />
+          <FieldError id="full-name-error" message={fullNameError} />
         </label>
 
         <label className="block">
-          <FieldLabel>Firm</FieldLabel>
+          <FieldLabel>
+            Firm <span className="text-destructive-foreground" aria-hidden="true">*</span>
+          </FieldLabel>
           <Input
             name="firm_name"
             type="text"
             autoComplete="organization"
             required
-            aria-invalid={Boolean(state.fieldErrors?.firm_name)}
-            aria-describedby={state.fieldErrors?.firm_name ? "firm-name-error" : undefined}
+            value={values.firm_name}
+            onChange={updateField("firm_name")}
+            aria-invalid={Boolean(firmNameError)}
+            aria-describedby={firmNameError ? "firm-name-error" : undefined}
             className="mt-1.5"
           />
-          <FieldError id="firm-name-error" message={state.fieldErrors?.firm_name} />
+          <FieldError id="firm-name-error" message={firmNameError} />
         </label>
 
         <label className="block">
-          <FieldLabel>Work email</FieldLabel>
+          <FieldLabel>
+            Work email <span className="text-destructive-foreground" aria-hidden="true">*</span>
+          </FieldLabel>
           <Input
             name="email"
             type="email"
             autoComplete="email"
             required
-            aria-invalid={Boolean(state.fieldErrors?.email)}
-            aria-describedby={state.fieldErrors?.email ? "lead-email-error" : undefined}
+            value={values.email}
+            onChange={updateField("email")}
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? "lead-email-error" : undefined}
             className="mt-1.5"
           />
-          <FieldError id="lead-email-error" message={state.fieldErrors?.email} />
+          <FieldError id="lead-email-error" message={emailError} />
         </label>
 
         <label className="block">
-          <FieldLabel>WhatsApp / phone</FieldLabel>
+          <FieldLabel>
+            WhatsApp / phone <span className="text-destructive-foreground" aria-hidden="true">*</span>
+          </FieldLabel>
           <Input
             name="phone"
             type="tel"
             autoComplete="tel"
             required
-            aria-invalid={Boolean(state.fieldErrors?.phone)}
-            aria-describedby={state.fieldErrors?.phone ? "lead-phone-error" : undefined}
+            value={values.phone}
+            onChange={updateField("phone")}
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby={phoneError ? "lead-phone-error" : undefined}
             className="mt-1.5"
           />
-          <FieldError id="lead-phone-error" message={state.fieldErrors?.phone} />
+          <FieldError id="lead-phone-error" message={phoneError} />
         </label>
 
         <label className="block">
@@ -143,7 +245,8 @@ export function LeadCaptureForm() {
           <Select
             name="firm_size"
             className="mt-1.5"
-            defaultValue=""
+            value={values.firm_size}
+            onChange={updateField("firm_size")}
           >
             <option value="">Select</option>
             <option value="solo">Solo practice</option>
@@ -154,20 +257,23 @@ export function LeadCaptureForm() {
         </label>
 
         <label className="block">
-          <FieldLabel>Request type</FieldLabel>
+          <FieldLabel>
+            Request type <span className="text-destructive-foreground" aria-hidden="true">*</span>
+          </FieldLabel>
           <Select
             name="intent"
-            aria-invalid={Boolean(state.fieldErrors?.intent)}
-            aria-describedby={state.fieldErrors?.intent ? "lead-intent-error" : undefined}
+            aria-invalid={Boolean(intentError)}
+            aria-describedby={intentError ? "lead-intent-error" : undefined}
             className="mt-1.5"
-            defaultValue="demo"
+            value={values.intent}
+            onChange={updateField("intent")}
             required
           >
             <option value="demo">Book demo</option>
             <option value="waitlist">Join waitlist</option>
             <option value="signup">Start signup</option>
           </Select>
-          <FieldError id="lead-intent-error" message={state.fieldErrors?.intent} />
+          <FieldError id="lead-intent-error" message={intentError} />
         </label>
       </div>
 
@@ -176,6 +282,8 @@ export function LeadCaptureForm() {
         <Textarea
           name="message"
           rows={4}
+          value={values.message}
+          onChange={updateField("message")}
           className="mt-1.5"
           placeholder="Example: 80 clients, GST monthly, clients send bills on WhatsApp."
         />

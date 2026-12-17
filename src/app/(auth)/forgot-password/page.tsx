@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 const resetNotes = [
   "Use the email attached to your KhataOne workspace.",
-  "The reset link is sent through Supabase Auth.",
+  "Reset links expire automatically and never expose client records.",
   "Your documents, review queue, ledger, and audit trail remain protected.",
 ];
 

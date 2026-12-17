@@ -46,17 +46,6 @@ const initialValues: AuthValues = {
   password: "",
 };
 
-function InlineFieldError({ id, message }: { id: string; message?: string }) {
-  return (
-    <span
-      id={id}
-      aria-live="polite"
-      className="min-h-4 text-right text-xs font-medium leading-4 text-destructive-foreground"
-    >
-      {message}
-    </span>
-  );
-}
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -112,13 +101,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       {mode === "signup" && (
         <>
           <label className={fieldGroupClass}>
-            <span className="flex min-h-4 items-center justify-between gap-3">
-              <span className={labelClass}>Full name</span>
-              <InlineFieldError
-                id="signup-full-name-error"
-                message={fullNameError}
-              />
-            </span>
+            <span className={labelClass}>Full name</span>
             <input
               name="full_name"
               type="text"
@@ -132,16 +115,11 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               }
               className={authControlClassName}
             />
+            <FieldError id="signup-full-name-error" message={fullNameError} />
           </label>
 
           <label className={fieldGroupClass}>
-            <span className="flex min-h-4 items-center justify-between gap-3">
-              <span className={labelClass}>Firm name</span>
-              <InlineFieldError
-                id="signup-firm-name-error"
-                message={firmNameError}
-              />
-            </span>
+            <span className={labelClass}>Firm name</span>
             <input
               name="firm_name"
               type="text"
@@ -155,17 +133,13 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               }
               className={authControlClassName}
             />
+            <FieldError id="signup-firm-name-error" message={firmNameError} />
           </label>
         </>
       )}
 
       <label className={fieldGroupClass}>
-        <span className="flex min-h-4 items-center justify-between gap-3">
-          <span className={labelClass}>Work email</span>
-          {mode === "signup" && (
-            <InlineFieldError id="signup-email-error" message={emailError} />
-          )}
-        </span>
+        <span className={labelClass}>Work email</span>
         <input
           name="email"
           type="email"
@@ -177,9 +151,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           aria-describedby={emailError ? `${mode}-email-error` : undefined}
           className={authControlClassName}
         />
-        {mode === "login" && (
-          <FieldError id="login-email-error" message={emailError} />
-        )}
+        <FieldError id={`${mode}-email-error`} message={emailError} />
       </label>
 
       <div className={fieldGroupClass}>

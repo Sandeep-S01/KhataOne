@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import type { FormEvent } from "react";
 import { ArrowRight, LoaderCircle } from "lucide-react";
 
 import {
@@ -12,7 +13,10 @@ import {
   FieldError,
   FormMessage,
   authControlClassName,
+  functionalIconClassName,
+  functionalIconStrokeWidth,
 } from "@/components/design-system";
+import { validateAuthField } from "@/lib/auth-validation";
 import { cn } from "@/lib/utils";
 
 const initialState: AuthActionState = {
@@ -21,13 +25,31 @@ const initialState: AuthActionState = {
 };
 
 export function PasswordResetForm() {
+  const [email, setEmail] = useState("");
+  const [dirty, setDirty] = useState(false);
   const [state, formAction, pending] = useActionState(
     requestPasswordReset,
     initialState,
   );
 
+  const emailError = dirty
+    ? validateAuthField("email", email)
+    : state.fieldErrors?.email;
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    setDirty(true);
+    if (validateAuthField("email", email)) {
+      event.preventDefault();
+    }
+  }
+
   return (
-    <form action={formAction} className="mt-6 grid gap-4">
+    <form
+      action={formAction}
+      noValidate
+      onSubmit={handleSubmit}
+      className="mt-6 grid gap-4"
+    >
       <label className="block">
         <span className="text-sm font-medium leading-none text-khata-ink">
           Work email
@@ -37,15 +59,18 @@ export function PasswordResetForm() {
           type="email"
           autoComplete="email"
           required
-          aria-invalid={Boolean(state.fieldErrors?.email)}
-          aria-describedby={
-            state.fieldErrors?.email ? "password-reset-email-error" : undefined
-          }
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setDirty(true);
+          }}
+          aria-invalid={Boolean(emailError)}
+          aria-describedby={emailError ? "password-reset-email-error" : undefined}
           className={cn(authControlClassName, "mt-1.5")}
         />
         <FieldError
           id="password-reset-email-error"
-          message={state.fieldErrors?.email}
+          message={emailError}
         />
       </label>
 
@@ -56,9 +81,17 @@ export function PasswordResetForm() {
 
       <Button type="submit" disabled={pending} className="w-full">
         {pending ? (
-          <LoaderCircle className="animate-spin" aria-hidden="true" />
+          <LoaderCircle
+            className={`animate-spin ${functionalIconClassName}`}
+            strokeWidth={functionalIconStrokeWidth}
+            aria-hidden="true"
+          />
         ) : (
-          <ArrowRight aria-hidden="true" />
+          <ArrowRight
+            className={functionalIconClassName}
+            strokeWidth={functionalIconStrokeWidth}
+            aria-hidden="true"
+          />
         )}
         {pending ? "Sending reset link..." : "Send reset link"}
       </Button>

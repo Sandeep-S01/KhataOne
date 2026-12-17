@@ -295,7 +295,7 @@ export default function Home() {
 
       <main id="main-content">
         <section className="k-hero border-b border-khata-border">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-2 md:items-center lg:grid-cols-[1.05fr_1fr] lg:py-28">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:py-24">
             <div>
               <StatusChip tone="brand">Built for CA firms</StatusChip>
               <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-normal text-khata-ink sm:text-5xl lg:text-[3.4rem]">
@@ -359,7 +359,7 @@ export default function Home() {
 
         <section id="features" className="border-b border-khata-border">
           <div className="mx-auto max-w-6xl px-4 py-20">
-            <SectionLabel>What CAs get</SectionLabel>
+            <SectionLabel>CA workflow</SectionLabel>
             <h2 className="mt-2 text-3xl font-semibold tracking-normal text-khata-ink">
               Built for how CA firms work
             </h2>

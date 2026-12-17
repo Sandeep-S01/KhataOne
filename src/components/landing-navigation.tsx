@@ -19,7 +19,9 @@ const navItems = [
 
 export function LandingNavigation() {
   const detailsRef = useRef<HTMLDetailsElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
   const [activeId, setActiveId] = useState("how");
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const sections = navItems
@@ -51,10 +53,39 @@ export function LandingNavigation() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (detailsRef.current) {
+          detailsRef.current.open = false;
+        }
+        setIsMenuOpen(false);
+        summaryRef.current?.focus();
+      }
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      if (detailsRef.current && !detailsRef.current.contains(event.target as Node)) {
+        detailsRef.current.open = false;
+        setIsMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [isMenuOpen]);
+
   function closeMobileMenu() {
     if (detailsRef.current) {
       detailsRef.current.open = false;
     }
+    setIsMenuOpen(false);
   }
 
   return (
@@ -113,9 +144,19 @@ export function LandingNavigation() {
         </a>
       </div>
 
-      <details ref={detailsRef} className="group relative md:hidden">
-        <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-khata-border bg-khata-surface text-khata-ink shadow-sm transition hover:bg-khata-paperMuted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-khata-green">
-          <span className="sr-only">Open navigation menu</span>
+      <details
+        ref={detailsRef}
+        onToggle={(event) => setIsMenuOpen(event.currentTarget.open)}
+        className="group relative md:hidden"
+      >
+        <summary
+          ref={summaryRef}
+          aria-expanded={isMenuOpen}
+          className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-lg border border-khata-border bg-khata-surface text-khata-ink shadow-sm transition hover:bg-khata-paperMuted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-khata-green"
+        >
+          <span className="sr-only">
+            {isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          </span>
           <Menu
             className={functionalIconClassName}
             strokeWidth={functionalIconStrokeWidth}
