@@ -43,7 +43,7 @@ assert.match(gstDetail, /not a live recalculation of the rows below/, "GST detai
 assert.match(gstDetail, /Generated \{generationTime\}/, "GST detail shows saved generation time near totals");
 assert.match(gstDetail, /title="Current period transactions"/, "GST source table is labeled as current/live data");
 assert.match(gstDetail, /not a persisted generation snapshot/, "GST detail avoids implying live rows are persisted snapshot membership");
-assert.match(gstDetail, /current blockers/, "GST detail exposes current unresolved blocker count");
+assert.match(gstDetail, /\{currentBlockerCount\} blockers on this page/, "GST detail labels the live blocker count with its page scope");
 assert.match(gstDetail, /\.gte\("transaction_date", period\.period_start\)/, "GST current source scope keeps the existing period start boundary");
 assert.match(gstDetail, /\.lte\("transaction_date", period\.period_end\)/, "GST current source scope keeps the existing period end boundary");
 assert.doesNotMatch(gstDetail, /\.eq\("status", "approved"\)/, "GST detail does not silently change source row accounting semantics in a UI provenance slice");

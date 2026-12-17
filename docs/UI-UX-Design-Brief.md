@@ -126,7 +126,7 @@ Do not expose complex accounting language to SMB users unless necessary.
 ## Component Style
 
 - Compact rows and controls.
-- 6px controls, 8px navigation pills, and 12px cards/panels unless a documented shell exception requires square edges.
+- 6px controls, 7–8px navigation items, and 10px dashboard cards/panels.
 - Soft borders, limited shadows.
 - Dashboard filter panels should use shared filter field, grid, and action primitives so input/select/date controls and Apply/Clear actions align to one height rhythm.
 - Shared numeric role for amounts, invoice numbers, GSTINs, and tabular financial values, using the primary interface font with tabular numerals.
@@ -138,7 +138,8 @@ Do not expose complex accounting language to SMB users unless necessary.
 
 - Landing page must work fully on mobile.
 - Dashboard should remain usable on tablet and desktop.
-- Desktop dashboard shell uses a 240px sidebar, 64px collapsed rail, and 56px topbar; overview metrics use 4 columns on wide screens and 2 columns on tablet widths.
+- The dashboard uses a 210px sidebar, 60px icon rail, and 50px topbar. The rail is the default from 768px to 1099px. Below 768px, navigation opens in a left drawer. Overview metrics use four columns on wide screens and two columns on smaller screens. The review snapshot switches from a table to a record list when its container is narrower than 720px.
+- Opening a review from the dashboard keeps the queue in view behind a right-side panel. A direct review URL renders a full page.
 - Mobile dashboard can prioritize read/review basics; heavy ledger operations may be desktop-first.
 
 ## UX Copy Guidelines

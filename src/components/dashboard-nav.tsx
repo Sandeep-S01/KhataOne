@@ -47,20 +47,12 @@ const iconByHref: Record<string, LucideIcon> = {
 
 const groups = [
   {
-    title: "Work",
-    items: ["/dashboard", "/dashboard/inbox", "/dashboard/review-queue"],
-  },
-  {
-    title: "Clients",
-    items: ["/dashboard/clients"],
+    title: "Workspace",
+    items: ["/dashboard", "/dashboard/inbox", "/dashboard/review-queue", "/dashboard/clients"],
   },
   {
     title: "Accounting",
-    items: ["/dashboard/ledger", "/dashboard/gst-summary"],
-  },
-  {
-    title: "Output",
-    items: ["/dashboard/reports", "/dashboard/exports"],
+    items: ["/dashboard/ledger", "/dashboard/gst-summary", "/dashboard/reports", "/dashboard/exports"],
   },
   {
     title: "Administration",
@@ -111,9 +103,9 @@ function NavBadge({ badge, collapsed }: { badge: NavCountBadge; collapsed: boole
       className={cn(
         collapsed
           ? "absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full text-[9px] font-bold leading-none tabular-nums ring-2 ring-khata-surface"
-          : "ml-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-bold leading-none tabular-nums",
+          : "ml-auto inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded px-1.5 text-[11px] font-bold leading-none tabular-nums",
         badge.tone === "warning"
-          ? collapsed ? "bg-warning/20 text-warning" : "bg-warning/15 text-warning"
+          ? collapsed ? "bg-warning/20 text-warning-foreground" : "bg-warning/15 text-warning-foreground"
           : "bg-khata-paperMuted text-khata-ink/70",
       )}
       aria-label={`${formatBadgeCount(badge.value)} open`}
@@ -235,10 +227,10 @@ function DashboardNavLink({
         className={cn(
           "relative flex items-center rounded-lg text-[13px] font-medium leading-[18px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green",
           collapsed
-            ? "mx-auto size-10 justify-center"
-            : "min-h-11 gap-3 px-3 py-2 lg:min-h-9 lg:py-1.5",
+            ? "mx-auto h-8 w-full justify-center"
+            : "min-h-11 gap-2 px-2.5 py-1 md:min-h-8",
           isActive
-            ? "bg-khata-green/10 font-semibold text-khata-green shadow-sm ring-1 ring-khata-green/10"
+            ? "bg-khata-green/10 font-bold text-khata-green before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-khata-green"
             : "text-khata-ink/75 hover:bg-khata-paperMuted hover:text-khata-ink",
         )}
       >
@@ -299,7 +291,7 @@ export function DashboardNav({
     <nav
       className={cn(
         "min-h-0 flex-1 overflow-y-auto k-scrollbar",
-        collapsed ? "space-y-4 px-2 py-3" : "px-3 py-3",
+        collapsed ? "space-y-3 px-2 py-2.5" : "px-2.5 py-2.5",
       )}
       aria-label="Workspace"
     >
@@ -364,7 +356,7 @@ export function DashboardUtilityNav({
       aria-label="Workspace utilities"
       className={cn(
         "border-t border-khata-border/80",
-        collapsed ? "px-2 py-3" : "px-3 py-3",
+        collapsed ? "px-2 py-2" : "px-2.5 py-2",
       )}
     >
       <ul className="space-y-1">

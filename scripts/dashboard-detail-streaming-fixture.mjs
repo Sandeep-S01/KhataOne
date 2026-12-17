@@ -28,6 +28,7 @@ export async function requestClarificationAction() { throw Error('Fixture must n
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import type { SupabaseClient } from '@supabase/supabase-js';
+export type ActiveFirm = { id: string; role: string; name?: string };
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 export const getFirmContext = cache(async () => {
   const scenario = (await cookies()).get('fixture-scenario')?.value ?? 'slow-secondary';
@@ -69,7 +70,7 @@ export const getFirmContext = cache(async () => {
         // Shell badge reads are independent of any detail record and stay fast.
         const shell = head && !filters.client_id;
         if (!single && !shell && !primaryLoaded) throw Error('Secondary read before primary authorization');
-        if (table === 'documents' && ++documentReads > 1) throw Error('Recent documents fetched twice');
+        if (table === 'documents' && !head && ++documentReads > 1) throw Error('Recent documents fetched twice');
         await delay(single ? (scenario === 'slow-primary' ? 4000 : 80) : shell ? 80 : 4000);
         if (single) {
           if (scenario === 'no-record') return resolve({ data: null, error: { code: 'PGRST116' } });
@@ -94,7 +95,8 @@ export const getFirmContext = cache(async () => {
       return { data: { signedUrl: '/fixture-evidence.txt' }, error: null };
     }
   }) }} as unknown as SupabaseClient;
-  return { firm: { id: 'fixture-firm', name: 'Fixture firm', role: scenario === 'viewer' ? 'viewer' : 'owner' },
+  const firm = { id: 'fixture-firm', name: 'Fixture firm', role: scenario === 'viewer' ? 'viewer' : 'owner' };
+  return { firm, availableFirms: [firm],
     user: { email: 'fixture@example.test' }, userId: 'fixture-user', supabase };
 });
 export type FirmContext = NonNullable<Awaited<ReturnType<typeof getFirmContext>>>;

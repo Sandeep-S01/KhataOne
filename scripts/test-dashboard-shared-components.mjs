@@ -86,9 +86,9 @@ assert.doesNotMatch(designSystem, /MonoClassName/);
 assert.match(globalStyles, /\.k-card \{[\s\S]*border-radius: 0\.75rem;/);
 assert.match(globalStyles, /--background: #f8fafc/);
 assert.match(globalStyles, /--primary: #0a5c36/);
-assert.match(overview, /tags=\{\[/);
-assert.match(overview, /actionLabel="View review queue"/);
-assert.match(overview, /sm:grid-cols-\[auto_minmax\(0,1fr\)_auto\]/);
+assert.match(overview, /<OverviewMetric[\s\S]*href="\/dashboard\/review-queue"/);
+assert.match(overview, /aria-label="Latest review queue records"/);
+assert.match(overview, /className=\{overviewMetricsClass\}/);
 assert.match(reviewQueue, /<FilterBar action="\/dashboard\/review-queue" className="min-w-0 gap-0 overflow-hidden p-0">/);
 assert.match(reviewQueue, /<FilterPresetLink[\s\S]*Needs Review/);
 assert.match(reviewQueue, /<FilterPresetLink[\s\S]*Duplicate Risk/);
@@ -155,12 +155,12 @@ for (const [name, source] of [
   ["client detail", clientDetail],
   ["ledger detail", ledgerDetail],
 ]) {
-  assert.match(source, /<SectionCard bodyClassName="p-0">[\s\S]*<TableToolbar/, `${name} table cards should use the shared table toolbar`);
+  assert.match(source, /<SectionCard[^>]*bodyClassName="p-0">[\s\S]*<TableToolbar/, `${name} table cards should use the shared table toolbar`);
   assert.match(source, /<DataTable/, `${name} should keep shared table rendering`);
 }
 assert.match(settings, /<SectionCard[\s\S]*<DetailList/, "settings should reuse shared detail components");
 assert.doesNotMatch(settings, /Configuration status|SUPABASE_SERVICE_ROLE_KEY|<DataTable/, "settings should not display developer diagnostics or raw member rows");
-assert.match(overview, /aria-label=\{item\.actionLabel\}/);
+assert.match(overview, /aria-label=\{`\$\{item\.actionLabel\}, \$\{openCountLabel\(item\.count\)\}`\}/);
 assert.ok(!clientDetail.includes('|| "Pending"'));
 assert.match(operations, /return "No samples"/);
 assert.match(operations, />No action<\/span>/);

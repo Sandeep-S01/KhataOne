@@ -67,7 +67,7 @@ assert(
 
 assert(
     designSystem.includes('export const tableHeaderClass =') &&
-    designSystem.includes("h-9 bg-khata-paperMuted/95 text-[11px] uppercase") &&
+    designSystem.includes("h-9 bg-khata-paperMuted text-xs font-semibold") &&
     designSystem.includes('export const tableHeadCellClass = "px-4 py-2.5 font-semibold leading-4"') &&
     designSystem.includes('export const tableCellClass = "px-4 py-2.5 align-middle"') &&
     designSystem.includes("k-row") &&
@@ -76,16 +76,16 @@ assert(
 );
 
 assert(
-  dashboardLayout.includes("min-h-14") &&
+  dashboardLayout.includes("min-h-[50px]") &&
     dashboardLayout.includes('className="flex min-h-screen p-0"') &&
     dashboardLayout.includes('className="min-w-0 flex-1 scroll-mt-14 outline-none"') &&
     !dashboardLayout.includes("lg:top-4") &&
     !dashboardLayout.includes("lg:rounded-2xl lg:border lg:shadow-xs") &&
-    sidebar.includes('isCollapsed ? "w-16" : "w-[240px]"') &&
-    sidebar.includes("sticky top-0 hidden h-screen") &&
+    sidebar.includes('isCollapsed ? "w-[60px]" : "w-[210px]"') &&
+    sidebar.includes("sticky top-0 hidden h-dvh") &&
     !sidebar.includes("rounded-[1.375rem]") &&
     sidebar.includes("DashboardUtilityNav"),
-  "The approved shell should use the pasted 56px header and rectangular flush-left 240/64px sidebar width baseline.",
+  "The approved shell should use the pasted 50px header, 210px sidebar and 60px icon rail.",
 );
 
 for (const source of [login, signup]) {

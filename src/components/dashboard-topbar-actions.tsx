@@ -374,6 +374,7 @@ export function DashboardTopbarActions({
           onClick={() => {
             openSearch();
           }}
+          className="border border-khata-border bg-khata-paperMuted/60 lg:w-52 lg:justify-start lg:gap-2 lg:px-2.5"
           aria-label="Search workspace"
           aria-haspopup="dialog"
           aria-controls={searchDialogId}
@@ -384,6 +385,7 @@ export function DashboardTopbarActions({
             strokeWidth={functionalIconStrokeWidth}
             aria-hidden="true"
           />
+          <span className="hidden text-xs lg:inline">Search workspace</span>
         </TopbarIconButton>
 
         <div ref={activityRef} className="relative">

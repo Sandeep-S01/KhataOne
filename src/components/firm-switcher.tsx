@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronsUpDown, LoaderCircle } from "lucide-react";
+import { Building2, Check, ChevronsUpDown, LoaderCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -45,7 +45,6 @@ export function FirmSwitcher({
 }) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const firmName = activeFirm.name ?? "Firm Workspace";
-  const firmInitial = firmName.trim().charAt(0).toUpperCase() || "F";
 
   useEffect(() => {
     function handlePointerDown(event: PointerEvent) {
@@ -73,22 +72,22 @@ export function FirmSwitcher({
   return (
     <details ref={detailsRef} className="group relative">
       <summary
-        className="flex min-h-14 cursor-pointer list-none items-center gap-2.5 rounded-xl border border-warning/25 bg-warning/10 p-2 transition-colors hover:bg-warning/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green [&::-webkit-details-marker]:hidden"
+        className="flex min-h-[46px] cursor-pointer list-none items-center gap-1.5 rounded-lg border border-khata-border bg-khata-surface px-1.5 py-1 transition-colors hover:bg-khata-paperMuted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green [&::-webkit-details-marker]:hidden"
         aria-label={`Switch firm workspace. Current firm: ${firmName}`}
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-khata-ink text-sm font-bold text-ink-foreground shadow-sm">
-          {firmInitial}
+        <span className="flex size-[26px] shrink-0 items-center justify-center rounded-md bg-khata-green/10 text-khata-green">
+          <Building2 className={functionalIconClassName} strokeWidth={functionalIconStrokeWidth} aria-hidden="true" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-bold leading-tight text-khata-ink">
+          <span className="block break-words text-xs font-bold leading-tight text-khata-ink">
             {firmName}
           </span>
-          <span className="mt-0.5 block truncate text-xs capitalize text-khata-muted">
+          <span className="block truncate text-[11px] capitalize text-khata-muted">
             {activeFirm.role.replaceAll("_", " ")}
           </span>
         </span>
         <ChevronsUpDown
-          className={`${functionalIconClassName} shrink-0 text-khata-muted`}
+          className="size-3 shrink-0 text-khata-muted"
           strokeWidth={functionalIconStrokeWidth}
           aria-hidden="true"
         />
