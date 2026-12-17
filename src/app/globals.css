@@ -150,6 +150,12 @@ html {
   scroll-padding-top: 80px;
 }
 
+@media screen and (min-width: 1024px) and (pointer: fine) {
+  html {
+    font-size: 95%;
+  }
+}
+
 body {
   min-height: 100vh;
   background: var(--background);
