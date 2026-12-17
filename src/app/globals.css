@@ -72,10 +72,188 @@
     radial-gradient(900px 460px at 96% -6%, rgba(217, 119, 6, 0.08), transparent 58%);
 }
 
+.dashboard-theme,
+.dashboard-theme-portal {
+  --background: #f5f7f8;
+  --background-rgb: 245 247 248;
+  --foreground-rgb: 22 35 49;
+  --surface-muted-rgb: 239 244 246;
+  --muted-foreground-rgb: 82 99 117;
+  --border: #e0e7e9;
+  --border-rgb: 224 231 233;
+  --primary-rgb: 8 99 66;
+  --dashboard-sidebar-background: #f5f8f6;
+  --dashboard-gutter: clamp(14px, 2vw, 28px);
+}
+
+.dashboard-sidebar {
+  background: var(--dashboard-sidebar-background, var(--surface-muted));
+}
+
+:is(.dashboard-theme, .dashboard-theme-portal) svg.size-4.shrink-0 {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.8;
+}
+
+.dashboard-brand img,
+.dashboard-brand > span > span:first-child {
+  width: 24px;
+  height: 24px;
+}
+
+.dashboard-brand > span > span:last-child:not(:first-child) {
+  font-size: 1.0625rem;
+  letter-spacing: -0.035em;
+}
+
+.dashboard-theme .dashboard-page-header {
+  background: transparent;
+  border-bottom: 0;
+  gap: 10px;
+  padding: 14px var(--dashboard-gutter) 0;
+}
+
+.dashboard-theme .dashboard-overview > .dashboard-page-header {
+  flex-flow: row wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dashboard-theme .dashboard-page-body {
+  padding: 14px var(--dashboard-gutter) 26px;
+}
+
+.dashboard-theme .dashboard-page-body:not(.grid) > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 13px;
+}
+
+.dashboard-theme .k-card {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.dashboard-theme .dashboard-stat-tile {
+  min-height: 108px;
+  padding: 11px 14px;
+}
+
+.dashboard-theme .dashboard-stat-tile::before {
+  width: 2px;
+}
+
+.dashboard-theme .dashboard-stat-tile > .num {
+  margin-top: 4px;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.dashboard-theme .dashboard-panel-heading {
+  background: var(--surface);
+  padding: 9px 14px;
+}
+
+.review-snapshot {
+  container: review-snapshot / inline-size;
+}
+
+.review-snapshot-table {
+  display: none;
+}
+
+@container review-snapshot (min-width: 720px) {
+  .review-snapshot-table {
+    display: block;
+  }
+
+  .review-snapshot-cards {
+    display: none;
+  }
+}
+
+.dashboard-theme .dashboard-table thead th {
+  position: static;
+}
+
+.dashboard-theme .dashboard-table thead {
+  height: auto;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.dashboard-theme .dashboard-table :is(th, td) {
+  padding-inline: 10px;
+}
+
+.dashboard-theme .dashboard-table :is(th:first-child, td:first-child) {
+  padding-inline-start: 14px;
+}
+
+.dashboard-theme .dashboard-table :is(th:last-child, td:last-child) {
+  padding-inline-end: 14px;
+}
+
+@media (min-width: 768px) and (pointer: fine) {
+  .dashboard-theme .dashboard-table :is(th, td) {
+    padding-block: 7px;
+  }
+
+  .dashboard-theme .dashboard-table .k-row :is(a, button) {
+    min-height: 32px;
+  }
+
+  :root[data-density="compact"] .dashboard-theme .dashboard-table :is(th, td) {
+    padding-block: 5px;
+  }
+
+  :root[data-density="compact"] .dashboard-theme .dashboard-table .k-row :is(a, button) {
+    min-height: 28px;
+  }
+}
+
+.dashboard-review-drawer {
+  width: min(45rem, calc(100vw - 14px));
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  overflow: hidden;
+  color: rgb(var(--foreground-rgb));
+  background: rgb(var(--surface-rgb));
+  border-left: 1px solid var(--border);
+}
+
+.dashboard-review-drawer::backdrop {
+  background: rgb(20 45 36 / 25%);
+}
+
+.dashboard-review-drawer .dashboard-page-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-review-drawer .dashboard-page-body .xl\:sticky {
+  position: static;
+}
+
+html:has(.dashboard-review-drawer[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-review-drawer[open] {
+    animation: dashboard-drawer-in 160ms cubic-bezier(.2,.7,.3,1);
+  }
+}
+
+@keyframes dashboard-drawer-in {
+  from { transform: translateX(20px); opacity: 0; }
+}
+
 /* Public and auth routes always use the light brand palette. */
 :root[data-theme="dark"] :is(.dashboard-theme, .dashboard-theme-portal) {
   color-scheme: dark;
   --background: #101820;
+  --dashboard-sidebar-background: #18232d;
   --background-rgb: 16 24 32;
   --foreground: #edf2f5;
   --foreground-rgb: 237 242 245;

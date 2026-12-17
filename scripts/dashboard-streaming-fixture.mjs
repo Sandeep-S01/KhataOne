@@ -14,6 +14,7 @@ export function prepareStreamingFixture({ repo, write }) {
   for (const file of ["layout.tsx", "page.tsx", "review-queue/page.tsx", "loading.tsx"]) {
     write(`src/app/streaming/${file}`, readFileSync(join(repo, "src/app/(dashboard)/dashboard", file)));
   }
+  write("src/app/streaming/@review/default.tsx", "export default function EmptyReview() { return null; }");
   write("src/lib/env.ts", "export const hasSupabaseConfig = () => true;");
   write("src/lib/request-performance.ts", `
 export async function withServerTiming<T>(_name: string, operation: () => PromiseLike<T>, _metadata = {}) { return operation(); }
@@ -25,6 +26,7 @@ export async function signOut() { throw Error('Sign out is not used in this fixt
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import type { SupabaseClient } from '@supabase/supabase-js';
+export type ActiveFirm = { id: string; role: string; name?: string };
 const row = { id: 'fixture-record', client_id: 'fixture-client',
   transaction_type: 'purchase', status: 'needs_review', party_name: 'Fixture supplier',
   invoice_number: 'FIXTURE-001', total_amount: 118, confidence_score: 0.8,
@@ -62,7 +64,8 @@ export const getFirmContext = cache(async () => {
     if (args.target_firm_id !== 'fixture-firm') throw Error('RPC missing firm scope');
     return query('transactions', true);
   }} as unknown as SupabaseClient;
-  return { firm: { id: 'fixture-firm', name: 'Fixture firm', role: 'owner' },
+  const firm = { id: 'fixture-firm', name: 'Fixture firm', role: 'owner' };
+  return { firm, availableFirms: [firm],
     user: { email: 'fixture@example.test' }, userId: 'fixture-user', supabase };
 });
 export type FirmContext = NonNullable<Awaited<ReturnType<typeof getFirmContext>>>;
@@ -82,7 +85,7 @@ export async function verifyStreamingFixture({ browser, origin, fixture }) {
     for (const path of ["/streaming", "/streaming/review-queue"]) {
       const start = Date.now();
       await page.goto(origin + path, { waitUntil: "commit" });
-      await page.getByRole("cell", { name: "FIXTURE-001", exact: true }).waitFor();
+      await page.getByRole("link", { name: "Review FIXTURE-001", exact: true }).waitFor();
       const recordsVisibleMs = Date.now() - start;
       if (path === "/streaming") {
         assert.equal(await page.getByLabel("Loading overview counts").isVisible(), true);
@@ -91,8 +94,17 @@ export async function verifyStreamingFixture({ browser, origin, fixture }) {
         await page.getByLabel("Search", { exact: true }).fill("unsaved search");
       }
       if (width === 1440) {
-        await page.getByRole("button", { name: "Collapse sidebar (Ctrl+B)", exact: true }).click();
-        await page.getByRole("button", { name: "Expand sidebar (Ctrl+B)", exact: true }).waitFor();
+        const collapse = page.getByRole("button", { name: "Collapse sidebar", exact: true });
+        const expand = page.getByRole("button", { name: "Expand sidebar", exact: true });
+        // The first HTML chunk can precede hydration. Retry until the user action takes effect.
+        for (let attempt = 0; attempt < 4 && !await expand.isVisible(); attempt++) {
+          await collapse.click();
+          await expand.waitFor({ timeout: 750 }).catch(() => {});
+        }
+        await expand.waitFor();
+        if (path === "/streaming") {
+          assert.equal(await page.getByLabel("Loading overview counts").isVisible(), true);
+        }
       }
       await page.screenshot({ path: join(fixture, `streaming-pending-${width}-${path.endsWith("review-queue") ? "queue" : "overview"}.png`) });
       await page.locator("#dashboard-content").getByText(path === "/streaming" ? "7 Open" : "7", { exact: true }).first().waitFor();
@@ -101,11 +113,11 @@ export async function verifyStreamingFixture({ browser, origin, fixture }) {
       }
       if (width === 1440) {
         // The actual sidebar was interactive before counts, and was not remounted.
-        await page.getByRole("button", { name: "Expand sidebar (Ctrl+B)", exact: true }).waitFor();
+        await page.getByRole("button", { name: "Expand sidebar", exact: true }).waitFor();
         const inbox = page.locator("aside").getByRole("link", { name: "Inbox", exact: true });
         assert.equal(await inbox.getAttribute("aria-label"), "Inbox");
         assert.equal(await inbox.getByLabel("7 open").count(), 1);
-        await page.getByRole("button", { name: "Expand sidebar (Ctrl+B)", exact: true }).click();
+        await page.getByRole("button", { name: "Expand sidebar", exact: true }).click();
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       observations.push({ width, path, recordsVisibleMs, syntheticCountDelayMs: 6000 });

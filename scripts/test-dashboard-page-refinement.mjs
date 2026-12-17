@@ -11,7 +11,7 @@ const ledger = read("src/app/(dashboard)/dashboard/ledger/page.tsx");
 const platform = read("src/app/(dashboard)/dashboard/platform/page.tsx");
 
 assert.match(overview, /attentionToneForCount/);
-assert.match(overview, /positiveToneForCount/);
+assert.match(overview, /countHint\(gstReadyCount,/);
 assert.ok(!overview.includes('eyebrow="Overview"'));
 
 for (const label of [
@@ -22,7 +22,7 @@ for (const label of [
 ]) {
   assert.ok(overview.includes(`actionLabel: "${label}"`));
 }
-assert.match(overview, /aria-label=\{item\.actionLabel\}/);
+assert.match(overview, /aria-label=\{`\$\{item\.actionLabel\}, \$\{openCountLabel\(item\.count\)\}`\}/);
 assert.ok(!overview.includes("Open queue"));
 
 assert.match(clients, /<FieldLabel>Current page status counts<\/FieldLabel>/);

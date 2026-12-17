@@ -24,7 +24,10 @@ const files = [
   "src/app/globals.css", "tailwind.config.ts", "postcss.config.mjs",
   "public/khataone-mark-light-transparent.png",
 ];
-if (!baseline) files.push("src/components/filter-navigation-form.tsx", "src/components/navigation-progress.tsx");
+if (!baseline) files.push(
+  "src/components/filter-navigation-form.tsx", "src/components/navigation-progress.tsx",
+  "src/components/firm-switcher.tsx",
+);
 function write(path, text) {
   const target = join(fixture, path);
   mkdirSync(dirname(target), { recursive: true });
@@ -39,16 +42,22 @@ for (const file of files) {
 symlinkSync(join(repo, "node_modules"), join(fixture, "node_modules"), "junction");
 write("package.json", JSON.stringify({ private: true, dependencies: { next: "16.3.5", react: "*", "react-dom": "*" } }));
 write("tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2017", lib: ["dom", "esnext"], strict: true, skipLibCheck: true, noEmit: true, esModuleInterop: true, module: "esnext", moduleResolution: "bundler", jsx: "react-jsx", paths: { "@/*": ["./src/*"] } }, include: ["src/**/*.tsx", "src/**/*.ts", ".next/types/**/*.ts"], exclude: ["node_modules"] }));
-write("next.config.mjs", "export default { devIndicators: false };\n");
+write("next.config.mjs", `export default { devIndicators: false, turbopack: { root: ${JSON.stringify(dirname(repo))} } };\n`);
 write("src/components/fixture-state.tsx", `'use client';
 import { useState } from 'react';
 export default function FixtureState() { const [count, setCount] = useState(0); return <button id="shell-state" onClick={() => setCount(count + 1)}>Shell {count}</button>; }
 `);
+if (!baseline) {
+  write("src/lib/firms.ts", "export type ActiveFirm = { id: string; role: string; name?: string };");
+  write("src/app/actions/firms.ts", `'use server';
+export async function switchFirm(_data: FormData) { throw Error('Firm switching is not used in this fixture'); }
+`);
+}
 write("src/app/layout.tsx", `import './globals.css';
 import FixtureState from '@/components/fixture-state';
 import { DashboardMobileMenu } from '@/components/dashboard-mobile-menu';
 import { DashboardTopbarActions } from '@/components/dashboard-topbar-actions';
-export default function Layout({children}: {children: React.ReactNode}) { return <html lang="en"><body className="font-sans antialiased"><header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-khata-border bg-white/95 px-4 shadow-xs backdrop-blur-md md:px-8"><DashboardMobileMenu/><div className="min-w-0 flex-1"><FixtureState/></div><DashboardTopbarActions userEmail="fixture@example.test" roleLabel="Owner" profileInitial="F"/><button type="button" className="size-9 shrink-0" aria-label="Fixture sign out">Out</button></header>{children}</body></html>; }
+export default function Layout({children}: {children: React.ReactNode}) { return <html lang="en"><body className="font-sans antialiased"><header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-khata-border bg-white/95 px-4 shadow-xs backdrop-blur-md md:px-8"><DashboardMobileMenu${baseline ? '' : ' activeFirm={{ id: "fixture-firm", name: "Fixture firm", role: "owner" }} availableFirms={[]}'}/><div className="min-w-0 flex-1"><FixtureState/></div><DashboardTopbarActions userEmail="fixture@example.test" roleLabel="Owner" profileInitial="F"/><button type="button" className="size-9 shrink-0" aria-label="Fixture sign out">Out</button></header>{children}</body></html>; }
 `);
 write("src/app/actions.ts", `'use server';
 import { redirect } from 'next/navigation';
@@ -86,7 +95,7 @@ const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => /^(
 env.NEXT_TELEMETRY_DISABLED = "1";
 const cli = resolve(repo, "node_modules/next/dist/bin/next");
 console.log(`Building isolated ${baseline ? "baseline" : "candidate"} fixture: ${fixture}`);
-execFileSync(process.execPath, [cli, "build", "--webpack"], { cwd: fixture, env, stdio: "pipe", timeout: 180000 });
+execFileSync(process.execPath, [cli, "build", ...(baseline ? ["--webpack"] : [])], { cwd: fixture, env, stdio: "inherit", timeout: 180000 });
 const listener = createServer();
 listener.listen(0, "127.0.0.1");
 await once(listener, "listening");
@@ -221,7 +230,7 @@ try {
       assert.equal(documents, 0);
       await page.getByRole("button", { name: "Fixture mutation" }).click();
       await page.waitForURL(/mutation=confirmed/);
-      if (width < 1024) {
+      if (width < 768) {
         await page.getByRole("button", { name: "Open workspace navigation" }).click();
         await page.getByRole("link", { name: "Ledger", exact: true }).click();
         await page.getByRole("status").filter({ hasText: "Loading page" }).waitFor();

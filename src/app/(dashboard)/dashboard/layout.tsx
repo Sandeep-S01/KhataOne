@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 
 import { signOut } from "@/app/actions/auth";
 import { DashboardMobileMenu } from "@/components/dashboard-mobile-menu";
-import { DashboardSidebar } from "@/components/dashboard-sidebar";
+import { DashboardSidebar, DashboardSidebarToggle } from "@/components/dashboard-sidebar";
 import { DashboardTopbarActions } from "@/components/dashboard-topbar-actions";
 import { Button } from "@/components/design-system";
 import { countOrUnavailable } from "@/lib/availability";
@@ -56,8 +56,10 @@ async function getSidebarCounts(context: FirmContext | null): Promise<SidebarCou
 
 export default async function DashboardLayout({
   children,
+  review,
 }: Readonly<{
   children: React.ReactNode;
+  review: React.ReactNode;
 }>) {
   const context = await getFirmContext();
   const activeFirm = context?.firm ?? { id: "", role: "", name: "Firm Workspace" };
@@ -90,12 +92,13 @@ export default async function DashboardLayout({
         />
 
         <section className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-khata-border bg-khata-surface/95 px-4 shadow-xs backdrop-blur-md md:px-8">
-            <DashboardMobileMenu activeFirm={activeFirm} availableFirms={availableFirms} />
+          <header className="sticky top-0 z-20 flex min-h-[50px] items-center gap-2 border-b border-khata-border bg-khata-surface px-3 md:px-6">
+            <DashboardMobileMenu activeFirm={activeFirm} availableFirms={availableFirms} counts={sidebarCounts} />
+            <DashboardSidebarToggle />
 
             <div className="min-w-0 flex-1 pr-1">
-              <p className="truncate text-sm font-semibold">{firmName}</p>
-              <p className="hidden truncate text-xs text-khata-muted sm:block">
+              <p className="truncate text-[13px] font-bold" title={firmName}>{firmName}</p>
+              <p className="hidden truncate text-[11px] text-khata-muted sm:block">
                 AI drafts require CA approval.
               </p>
             </div>
@@ -130,6 +133,7 @@ export default async function DashboardLayout({
           >
             {children}
           </div>
+          {review}
         </section>
       </div>
     </main>

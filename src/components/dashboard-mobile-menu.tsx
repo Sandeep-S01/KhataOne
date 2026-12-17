@@ -2,10 +2,10 @@
 
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BrandLogo } from "@/components/brand-logo";
-import { DashboardNav, DashboardUtilityNav } from "@/components/dashboard-nav";
+import { DashboardNav, DashboardUtilityNav, type DashboardNavCounts } from "@/components/dashboard-nav";
 import { FirmSwitcher } from "@/components/firm-switcher";
 import {
   functionalIconClassName,
@@ -16,9 +16,11 @@ import type { ActiveFirm } from "@/lib/firms";
 export function DashboardMobileMenu({
   activeFirm,
   availableFirms,
+  counts,
 }: {
   activeFirm: ActiveFirm;
   availableFirms: ActiveFirm[];
+  counts?: DashboardNavCounts | Promise<DashboardNavCounts>;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -37,8 +39,17 @@ export function DashboardMobileMenu({
     }
   }
 
+  useEffect(() => {
+    const viewport = window.matchMedia("(min-width: 768px)");
+    const handleResize = () => {
+      if (viewport.matches) dialogRef.current?.close();
+    };
+    viewport.addEventListener("change", handleResize);
+    return () => viewport.removeEventListener("change", handleResize);
+  }, []);
+
   return (
-    <div className="lg:hidden">
+    <div className="md:hidden">
       <button
         ref={triggerRef}
         type="button"
@@ -72,14 +83,14 @@ export function DashboardMobileMenu({
             closeMenu();
           }
         }}
-        className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-slate-950/50 lg:hidden"
+        className="m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-slate-950/30 md:hidden"
       >
-        <div className="absolute left-0 top-0 flex h-dvh w-[min(19rem,100vw)] flex-col overflow-hidden border-r border-khata-border/80 bg-khata-surface shadow-lg">
-          <div className="flex items-center justify-between gap-3 border-b border-khata-border/80 px-4 py-3">
+        <div className="absolute left-0 top-0 flex h-dvh w-[min(258px,calc(100vw-24px))] flex-col overflow-hidden border-r border-khata-border dashboard-sidebar">
+          <div className="flex items-center justify-between gap-2 px-4 py-1">
             <Link
               href="/dashboard"
               onClick={closeMenu}
-              className="block rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green"
+              className="dashboard-brand block rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-khata-green"
               aria-label="KhataOne dashboard"
             >
               <BrandLogo />
@@ -97,10 +108,10 @@ export function DashboardMobileMenu({
               />
             </button>
           </div>
-          <div className="border-b border-khata-border p-2.5">
+          <div className="relative z-10 px-2.5">
             <FirmSwitcher activeFirm={activeFirm} availableFirms={availableFirms} />
           </div>
-          <DashboardNav onNavigate={closeMenu} />
+          <DashboardNav counts={counts} onNavigate={closeMenu} />
           <DashboardUtilityNav onNavigate={closeMenu} />
         </div>
       </dialog>

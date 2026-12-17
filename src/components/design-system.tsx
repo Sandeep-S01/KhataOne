@@ -19,7 +19,7 @@ export const functionalIconClassName = "size-4 shrink-0";
 export const functionalIconStrokeWidth = 2;
 export const RetryIcon = RefreshCw;
 export const tinyLabelClassName = "text-[11px] font-semibold uppercase tracking-[0.06em]";
-export const sidebarSectionLabelClassName = "px-3 pb-1.5 text-[10px] font-bold uppercase leading-[14px] tracking-[0.08em] text-khata-muted";
+export const sidebarSectionLabelClassName = "px-2.5 pb-1 text-[11px] font-bold leading-[14px] text-khata-muted";
 export const dashboardMetricValueClassName = "num mt-1 text-lg font-semibold text-khata-ink";
 export const dashboardMetaNumericClassName = "num mt-1 text-[11px] text-khata-muted";
 export const dashboardStatValueClassName = "num mt-2 text-4xl font-bold leading-10 tracking-[-0.03em] text-khata-ink";
@@ -612,7 +612,7 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <header className={pageHeaderClassName}>
+    <header className={cn(pageHeaderClassName, "dashboard-page-header")}>
       <div className="min-w-0">
         {eyebrow && <p className="k-eyebrow text-khata-green">{eyebrow}</p>}
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
@@ -644,7 +644,7 @@ export function PageBody({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-6 p-4 md:p-6 lg:px-8", className)}>
+    <div className={cn("dashboard-page-body space-y-6 p-4 md:p-6 lg:px-8", className)}>
       {children}
     </div>
   );
@@ -670,7 +670,7 @@ export function SectionCard({
   return (
     <section className={cn("k-card overflow-hidden", className)}>
       {(title || description || actions) && (
-        <div className={sectionCardHeaderClassName}>
+        <div className={cn(sectionCardHeaderClassName, "dashboard-panel-heading")}>
           <div>
             {title && <h2 className={sectionCardTitleClassName}>{title}</h2>}
             {description && (
@@ -926,7 +926,7 @@ export function TableToolbar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 border-b border-khata-border bg-khata-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
+        "dashboard-panel-heading flex flex-col gap-2 border-b border-khata-border bg-khata-surface px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >
@@ -1005,7 +1005,7 @@ export function StatTile({
     <Comp
       {...(onClick ? { onClick, type: "button" as const } : {})}
       className={cn(
-        "k-card relative flex min-h-[164px] w-full flex-col overflow-hidden p-5 pl-6 text-left before:absolute before:inset-y-0 before:left-0 before:w-1",
+        "k-card relative flex min-h-[164px] w-full flex-col overflow-hidden dashboard-stat-tile p-5 pl-6 text-left before:absolute before:inset-y-0 before:left-0 before:w-1",
         onClick && "k-card-hover cursor-pointer",
         statToneClasses[tone],
         className,
@@ -1311,7 +1311,7 @@ export function DataTable({
       tabIndex={0}
     >
       <table
-        className="w-full border-collapse text-left text-[13px]"
+        className="dashboard-table w-full border-collapse text-left text-[13px]"
         style={{ minWidth }}
       >
         {children}
@@ -1321,7 +1321,7 @@ export function DataTable({
 }
 
 export const tableHeaderClass =
-  "sticky top-0 z-10 h-9 bg-khata-paperMuted/95 text-[11px] uppercase tracking-[0.04em] text-khata-muted";
+  "h-9 bg-khata-paperMuted text-xs font-semibold text-khata-muted";
 export const tableHeadCellClass = "px-4 py-2.5 font-semibold leading-4";
 export const tableNumericHeadCellClass = `${tableHeadCellClass} text-right`;
 export const tableActionHeadCellClass = tableNumericHeadCellClass;
