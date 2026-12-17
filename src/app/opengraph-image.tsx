@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+
+const iconDataUri = `data:image/png;base64,${readFileSync(
+  join(process.cwd(), "public", "favicon.png"),
+).toString("base64")}`;
 
 export const alt =
   "KhataOne turns WhatsApp client documents into CA-reviewed accounting records.";
@@ -37,22 +43,13 @@ export default function Image() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                width: 58,
-                height: 58,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: 14,
-                background: "#146B43",
-                color: "#FFFFFF",
-                fontSize: 34,
-                fontWeight: 700,
-              }}
-            >
-              K
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={iconDataUri}
+              width={58}
+              height={58}
+              alt=""
+            />
             <div style={{ display: "flex", fontSize: 34, fontWeight: 700 }}>
               <span>Khata</span>
               <span style={{ color: "#146B43" }}>One</span>
